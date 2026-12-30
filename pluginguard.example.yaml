@@ -1,0 +1,46 @@
+# PluginGuard Policy Configuration
+# Save as: ~/.plugin-guard/policy.yaml
+#
+# Presets:
+#   developer (default): alert on drift/high findings, manual quarantine, fail_on: none
+#   strict:              auto-quarantine critical findings, fail_on: high
+#   paranoid:            alert on unpinned artifacts, auto-quarantine high/critical, fail_on: medium
+
+preset: developer
+
+# Optional override for CLI `plugin-guard scan` exit threshold:
+# none | low | medium | high | critical
+# fail_on: high
+
+# Trust-On-First-Use: automatically pin clean Grade-A artifacts (0 findings) on first scan
+tofu: false
+
+hub:
+  # Local loopback address only. Port 4040 is reserved for MCP-Guard.
+  listen_addr: "127.0.0.1:4041"
+
+watcher:
+  # Lightweight stat-tree poll interval in seconds (holds zero OS directory locks on Windows).
+  interval_sec: 5
+  # Optional project repositories to include in discovery and background watching.
+  watched_repos: []
+    # - "~/projects/my-app"
+
+quarantine:
+  # Automatically isolate artifacts with Critical findings during background watching.
+  auto_quarantine_critical: false
+
+snapshots:
+  # Maximum artifact size (MiB) for storing clean rollback snapshots upon approval.
+  max_artifact_mb: 25
+
+notify:
+  # Mute native OS toast alerts (Windows / macOS / Linux).
+  muted: false
+
+# Explicit allowlists (exact canonical artifact IDs or rule IDs)
+allow_artifacts: []
+  # - "vscode:ide_extension:ms-vscode.cpptools"
+
+allow_rules: []
+  # - "MAN_WILDCARD_ACTIVATE"

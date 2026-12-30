@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="PluginGuard">
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#141415"/>
+  <path fill="#ededed" fill-rule="evenodd" d="M32 10 L50 16 L50 34 L32 54 L14 34 L14 16 Z M32 16.5 L44 20.5 L44 31.5 L32 45 L20 31.5 L20 20.5 Z"/>
+  <path fill="#58a6ff" d="M32 23 L38 25.5 L38 32 L32 38.5 L26 32 L26 25.5 Z"/>
+</svg>

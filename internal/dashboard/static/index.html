@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141415">
+  <meta name="pg-token" content="__PG_TOKEN__">
+  <title>PluginGuard</title>
+  <link rel="icon" type="image/svg+xml" href="/icon.svg">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell" id="appShell" data-sidebar-collapsed="false">
+    <aside class="sidebar" id="sidebar" aria-label="Console navigation">
+      <div class="sidebar-header">
+        <div class="brand">
+          <svg class="brand-mark" width="16" height="16" viewBox="12 8 40 48" fill="none" aria-hidden="true">
+            <path fill="#ededed" fill-rule="evenodd" d="M32 10 L50 16 L50 34 L32 54 L14 34 L14 16 Z M32 16.5 L44 20.5 L44 31.5 L32 45 L20 31.5 L20 20.5 Z"/>
+            <path fill="#58a6ff" d="M32 23 L38 25.5 L38 32 L32 38.5 L26 32 L26 25.5 Z"/>
+          </svg>
+          <span class="brand-name">PluginGuard</span>
+        </div>
+        <button type="button" id="btnSidebarToggle" class="icon-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="18" height="18" x="3" y="3" rx="2"/>
+            <path d="M9 3v18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-search">
+        <div class="search-box">
+          <span class="search-icon" aria-hidden="true">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/>
+              <path d="m21 21-4.3-4.3"/>
+            </svg>
+          </span>
+          <input id="globalSearch" type="search" placeholder="Search" autocomplete="off" aria-label="Search artifacts">
+          <kbd class="keycap">/</kbd>
+        </div>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="nav-section-label">Monitor</div>
+        <nav class="nav-list" aria-label="Primary views">
+          <button type="button" class="nav-item is-active" data-view="overview" title="Overview">
+            <span class="nav-icon" aria-hidden="true">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="7" height="7" x="3" y="3" rx="1"/>
+                <rect width="7" height="7" x="14" y="3" rx="1"/>
+                <rect width="7" height="7" x="14" y="14" rx="1"/>
+                <rect width="7" height="7" x="3" y="14" rx="1"/>
+              </svg>
+            </span>
+            <span class="nav-label">Overview</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="artifacts" title="Plugins & skills">
+            <span class="nav-icon" aria-hidden="true">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/>
+                <path d="M12 22V12"/>
+                <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7"/>
+              </svg>
+            </span>
+            <span class="nav-label">Plugins &amp; skills</span>
+            <span class="nav-count" id="navCountArtifacts">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="drift" title="Update drift">
+            <span class="nav-icon" aria-hidden="true">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+                <path d="M9 10h6"/>
+                <path d="M12 13V7"/>
+                <path d="M9 17h6"/>
+              </svg>
+            </span>
+            <span class="nav-label">Update drift</span>
+            <span class="nav-trailing">
+              <kbd class="keycap">D</kbd>
+              <span class="nav-count" id="navCountDrift">0</span>
+            </span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="quarantine" title="Quarantine">
+            <span class="nav-icon" aria-hidden="true">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>
+            <span class="nav-label">Quarantine</span>
+            <span class="nav-count" id="navCountQuarantine">0</span>
+          </button>
+
+          <button type="button" class="nav-item" data-view="audit" title="Audit log">
+            <span class="nav-icon" aria-hidden="true">
+              <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/>
+                <path d="M14 2v4a2 2 0 0 0 2 2h4"/>
+                <path d="M10 9H8"/>
+                <path d="M16 13H8"/>
+                <path d="M16 17H8"/>
+              </svg>
+            </span>
+            <span class="nav-label">Audit log</span>
+          </button>
+        </nav>
+
+        <div class="nav-section-label">Ecosystems</div>
+        <div id="ecosystemNav" class="nav-list"></div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-status">
+          <span class="status-dot is-ok" id="watcherDot" aria-hidden="true"></span>
+          <span class="mono-meta" id="hubAddr">127.0.0.1:4041</span>
+        </div>
+        <div class="sidebar-footer-actions">
+          <button type="button" id="btnWatcherToggle" class="icon-btn" title="Pause or resume watcher" aria-label="Toggle watcher">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="14" y="4" width="4" height="16" rx="1"/>
+              <rect x="6" y="4" width="4" height="16" rx="1"/>
+            </svg>
+          </button>
+          <button type="button" id="btnNotifyToggle" class="icon-btn" title="Toggle notifications" aria-label="Toggle notifications">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+              <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="topbar-left">
+          <span class="topbar-title" id="topbarTitle">Overview</span>
+          <span class="topbar-meta" id="watcherBadge">Watching · 5s</span>
+          <span class="sse-pill" id="sseStatus">
+            <span class="status-dot is-ok" aria-hidden="true"></span>
+            <span class="sse-label">Live</span>
+          </span>
+        </div>
+        <div class="topbar-right">
+          <button type="button" id="btnDemoQuick" class="btn btn-ghost">Run red-team demo</button>
+          <button type="button" id="btnOpenScanner" class="btn btn-secondary">Scan file / repo</button>
+          <button type="button" id="btnScanAll" class="btn btn-primary">Scan all</button>
+        </div>
+      </header>
+
+      <main class="canvas" id="mainCanvas">
+        <section class="view" id="view-overview" data-view-panel="overview">
+          <div class="page-header">
+            <h1 class="page-title">Plugin integrity</h1>
+            <p class="page-subtitle" id="overviewSubtitle">Loading ecosystems</p>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-card">
+              <div class="stat-label">Installed artifacts</div>
+              <div class="stat-value" id="statTotal">0</div>
+              <div class="stat-meta" id="statTotalMeta">0 ecosystems active</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Flagged threats</div>
+              <div class="stat-value" id="statFlagged">0</div>
+              <div class="stat-meta" id="statFlaggedMeta">0 critical · 0 high</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Silent updates</div>
+              <div class="stat-value" id="statDrift">0</div>
+              <div class="stat-meta" id="statDriftMeta">All pins intact</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Quarantined</div>
+              <div class="stat-value" id="statQuarantine">0</div>
+              <div class="stat-meta" id="statQuarantineMeta">Vault empty</div>
+            </div>
+          </div>
+
+          <div class="overview-split">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Trust distribution &amp; capability exposure</h2>
+              </div>
+              <div id="gradeBar" class="grade-bar" aria-label="Trust grade distribution"></div>
+              <div id="gradeLegend" class="grade-legend"></div>
+              <div class="card-divider"></div>
+              <div class="card-subhead">Capability exposure</div>
+              <div id="capabilityList" class="capability-list"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Needs attention</h2>
+                <span class="card-count" id="attentionCount">0</span>
+              </div>
+              <div id="attentionQueue" class="attention-queue"></div>
+            </div>
+          </div>
+
+          <div class="card card-flush">
+            <div class="card-header card-header-padded">
+              <h2 class="card-title">Recent activity</h2>
+              <button type="button" id="btnViewAllAudit" class="btn btn-ghost btn-sm">View audit log</button>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Event</th>
+                    <th>Ecosystem</th>
+                    <th>Artifact</th>
+                    <th>Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="recentActivityBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-artifacts" data-view-panel="artifacts" hidden>
+          <div class="page-header">
+            <div class="page-title-row">
+              <h1 class="page-title">Plugins &amp; skills</h1>
+              <button type="button" id="ecoFilterChip" class="filter-chip" hidden></button>
+            </div>
+            <p class="page-subtitle" id="artifactsSubtitle">Discovered IDE extensions, agent skills, rules, and hooks</p>
+          </div>
+
+          <div class="toolbar">
+            <div class="tab-group" id="artifactFilterTabs" role="tablist" aria-label="Filter artifacts">
+              <button type="button" class="tab-btn is-active" data-filter="all">All</button>
+              <button type="button" class="tab-btn" data-filter="flagged">Critical &amp; High</button>
+              <button type="button" class="tab-btn" data-filter="drifted">Drifted</button>
+              <button type="button" class="tab-btn" data-filter="unpinned">Unpinned</button>
+              <button type="button" class="tab-btn" data-filter="verified">Verified</button>
+            </div>
+            <label class="sort-wrap">
+              <span>Sort</span>
+              <select id="artifactSort" class="select-control">
+                <option value="risk">Risk score</option>
+                <option value="name">Name</option>
+                <option value="updated">Updated</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="card card-flush">
+            <div class="table-wrap">
+              <table class="data-table data-table-artifacts">
+                <thead>
+                  <tr>
+                    <th class="col-grade">Grade</th>
+                    <th>Artifact</th>
+                    <th>Ecosystem</th>
+                    <th class="col-caps">Capabilities</th>
+                    <th class="col-pin">Pin</th>
+                    <th class="col-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="artifactsBody"></tbody>
+              </table>
+            </div>
+            <div id="artifactsEmpty" class="empty-state" hidden></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-drift" data-view-panel="drift" hidden>
+          <div class="page-header">
+            <h1 class="page-title">Update drift</h1>
+            <p class="page-subtitle" id="driftSubtitle">Compare pinned snapshots against files on disk</p>
+          </div>
+          <div id="driftList" class="stack-lg"></div>
+        </section>
+
+        <section class="view" id="view-quarantine" data-view-panel="quarantine" hidden>
+          <div class="page-header">
+            <h1 class="page-title">Quarantine vault</h1>
+            <p class="page-subtitle" id="quarantineSubtitle">Reversible isolation with full backups</p>
+          </div>
+          <div id="quarantineList" class="stack-md"></div>
+        </section>
+
+        <section class="view" id="view-audit" data-view-panel="audit" hidden>
+          <div class="page-header page-header-row">
+            <div class="page-header-copy">
+              <h1 class="page-title">Audit log</h1>
+              <p class="page-subtitle" id="auditSubtitle">Append-only local event log</p>
+            </div>
+            <div class="page-header-actions">
+              <select id="auditTypeFilter" class="select-control" aria-label="Filter by event type">
+                <option value="">All events</option>
+                <option value="artifact_flagged">Artifact flagged</option>
+                <option value="drift_detected">Drift detected</option>
+                <option value="quarantine_changed">Quarantine</option>
+                <option value="pin_approved">Pin approved</option>
+                <option value="scan_completed">Scan completed</option>
+                <option value="watcher_state">Watcher state</option>
+              </select>
+              <button type="button" id="btnExportJson" class="btn btn-secondary btn-sm">Export JSON</button>
+              <button type="button" id="btnExportCsv" class="btn btn-secondary btn-sm">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="card card-flush">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Time</th>
+                    <th>Event</th>
+                    <th>Artifact</th>
+                    <th>State</th>
+                    <th>Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="auditBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="drawer" id="inspectorDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle" hidden>
+    <div class="drawer-header">
+      <div class="drawer-header-top">
+        <div class="drawer-title-group">
+          <div class="grade-badge grade-A" id="drawerGrade">A</div>
+          <div class="drawer-heading">
+            <h2 class="drawer-title" id="drawerTitle">Artifact inspector</h2>
+            <div class="drawer-meta" id="drawerMeta"></div>
+          </div>
+        </div>
+        <button type="button" id="btnCloseDrawer" class="icon-btn icon-btn-key" title="Close inspector" aria-label="Close inspector">
+          <kbd class="keycap">Esc</kbd>
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="drawer-cap-row" id="drawerCapStrip"></div>
+    </div>
+    <div class="drawer-actions" id="drawerActions"></div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="modal-backdrop" id="scannerModalBackdrop" hidden>
+    <div class="modal" id="scannerModal" role="dialog" aria-modal="true" aria-labelledby="scannerModalTitle">
+      <div class="modal-header">
+        <h2 class="modal-title" id="scannerModalTitle">Inspect file or repo</h2>
+        <button type="button" id="btnCloseModal" class="icon-btn icon-btn-key" title="Close dialog" aria-label="Close dialog">
+          <kbd class="keycap">Esc</kbd>
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="dropzone" id="uploadDropzone" tabindex="0" role="button" aria-label="Drop a .vsix or .zip archive here, or click to browse">
+          <span class="dropzone-icon" aria-hidden="true">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" x2="12" y1="3" y2="15"/>
+            </svg>
+          </span>
+          <span class="dropzone-title">Drop a .vsix or .zip archive here, or click to browse</span>
+          <span class="dropzone-hint">Inspected in memory without modifying IDE directories</span>
+          <input type="file" id="uploadFileInput" accept=".vsix,.zip" hidden>
+        </div>
+
+        <form id="pathScanForm" class="path-form">
+          <input id="pathScanInput" class="text-input" type="text" placeholder="Local directory or repository path" autocomplete="off" aria-label="Local directory or repository path">
+          <button type="submit" class="btn btn-secondary">Scan path</button>
+        </form>
+
+        <div class="demo-bar">
+          <span class="demo-bar-text">Test detection, Unicode X-Ray, and rollback with five inert fixtures</span>
+          <button type="button" id="btnModalDemo" class="btn btn-ghost btn-sm">Run red-team demo</button>
+        </div>
+
+        <div id="scannerResult" class="scanner-result" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+</body>
+</html>

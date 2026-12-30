@@ -1,0 +1,28 @@
+# Binaries (rooted so cmd/plugin-guard/ and cmd/plugin-guard-tray/ are never ignored)
+/plugin-guard
+/plugin-guard-tray
+*.exe
+*.dll
+*.so
+*.dylib
+bin/
+dist/
+
+# Test & coverage
+*.test
+*.out
+coverage.html
+coverage.txt
+
+# Local runtime state & internal planning notes
+.plugin-guard/
+*.log
+docs/PROMPTS.md
+docs/PLAN.md
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

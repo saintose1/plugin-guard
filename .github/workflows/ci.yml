@@ -1,0 +1,158 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    name: ${{ matrix.os }} (Go ${{ matrix.go }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        go: ["1.22", "1.24"]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Go
+        uses: actions/setup-go@0aaccfd150d50ccaeb58ebd88d36e91967a5f35b # v5.4.0
+        with:
+          go-version: ${{ matrix.go }}
+
+      - name: Verify go.mod and dependencies
+        run: go mod verify
+
+      - name: Run go vet and unsafeptr checks
+        shell: bash
+        run: |
+          go vet ./...
+          CGO_ENABLED=0 go vet -unsafeptr ./...
+
+      - name: Run unit and integration tests with race detector
+        run: go test -v -race -count=1 ./...
+
+      - name: Run pure-Go tests (CGO_ENABLED=0)
+        shell: bash
+        run: CGO_ENABLED=0 go test -count=1 ./...
+
+      - name: Build pure-Go binaries (CGO_ENABLED=0)
+        shell: bash
+        run: |
+          export CGO_ENABLED=0
+          EXT=""
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            EXT=".exe"
+          fi
+          go build -trimpath -o "plugin-guard-bin${EXT}" ./cmd/plugin-guard
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            go build -trimpath -ldflags="-H=windowsgui" -o plugin-guard-tray.exe ./cmd/plugin-guard-tray
+          else
+            go build -trimpath -o plugin-guard-tray ./cmd/plugin-guard-tray
+          fi
+
+      - name: Cross-compile pure-Go release targets
+        if: matrix.os == 'ubuntu-latest' && matrix.go == '1.24'
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in windows/amd64/.exe windows/arm64/.exe darwin/arm64/ darwin/amd64/ linux/amd64/ linux/arm64/; do
+            IFS="/" read -r GOOS GOARCH EXT <<< "${target}"
+            CGO_ENABLED=0 GOOS="${GOOS}" GOARCH="${GOARCH}" \
+              go build -trimpath -o "/tmp/plugin-guard-${GOOS}-${GOARCH}${EXT}" ./cmd/plugin-guard
+          done
+          for arch in amd64 arm64; do
+            CGO_ENABLED=0 GOOS=windows GOARCH="${arch}" \
+              go build -trimpath -ldflags="-H=windowsgui" -o "/tmp/plugin-guard-tray-windows-${arch}.exe" ./cmd/plugin-guard-tray
+          done
+          rm -f /tmp/plugin-guard-*
+
+      - name: Run reproducible 50-case security and latency benchmark
+        shell: bash
+        run: |
+          EXT=""
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            EXT=".exe"
+          fi
+          "./plugin-guard-bin${EXT}" bench --iterations 5
+
+      - name: Run 5-fixture red-team demo smoke test
+        shell: bash
+        run: |
+          EXT=""
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            EXT=".exe"
+          fi
+          "./plugin-guard-bin${EXT}" demo
+
+      - name: Validate SARIF 2.1.0 scan output structure
+        shell: bash
+        run: |
+          set -euo pipefail
+          EXT=""
+          if [ "${RUNNER_OS}" = "Windows" ]; then
+            EXT=".exe"
+          fi
+          TMP_REPO="$(mktemp -d)"
+          trap 'rm -rf "$TMP_REPO"' EXIT
+          mkdir -p "${TMP_REPO}/.vscode"
+          printf '%s\n' '{"version":"2.0.0","tasks":[{"label":"ci-fixture","type":"shell","command":"echo fixture","runOptions":{"runOn":"folderOpen"}}]}' > "${TMP_REPO}/.vscode/tasks.json"
+          "./plugin-guard-bin${EXT}" scan --repo "$TMP_REPO" --sarif "${TMP_REPO}/report.sarif" --fail-on none
+          PY="$(command -v python3 || command -v python)"
+          "$PY" - "${TMP_REPO}/report.sarif" <<'PYEOF'
+          import json, sys
+          with open(sys.argv[1], "r", encoding="utf-8") as fh:
+              doc = json.load(fh)
+          assert doc.get("$schema") == "https://json.schemastore.org/sarif-2.1.0.json", "bad $schema"
+          assert doc.get("version") == "2.1.0", "bad version"
+          runs = doc.get("runs")
+          assert isinstance(runs, list) and len(runs) == 1, "expected 1 run"
+          driver = runs[0]["tool"]["driver"]
+          assert driver["name"] == "PluginGuard" and driver["version"], "bad driver"
+          assert isinstance(driver["rules"], list) and len(driver["rules"]) > 0, "expected rules"
+          results = runs[0]["results"]
+          assert isinstance(results, list) and len(results) == 1, f"expected 1 result, got {len(results)}"
+          r = results[0]
+          assert r["ruleId"] == "MAN_TASK_FOLDER_OPEN" and r["level"] == "error"
+          uri = r["locations"][0]["physicalLocation"]["artifactLocation"]["uri"]
+          assert uri == ".vscode/tasks.json", f"unexpected URI: {uri}"
+          print(f"SARIF 2.1.0 validated: {len(driver['rules'])} rules, {len(results)} result")
+          PYEOF
+
+      - name: Validate Scoop manifest schema and checksum parity
+        shell: bash
+        run: |
+          PY="$(command -v python3 || command -v python)"
+          "$PY" - <<'PYEOF'
+          import json, re
+          with open("packaging/scoop/plugin-guard.json", "r", encoding="utf-8") as fh:
+              m = json.load(fh)
+          arch = m["architecture"]["64bit"]
+          urls = arch["url"]
+          hashes = arch["hash"]
+          assert len(urls) == 2 and len(hashes) == len(urls), f"url/hash mismatch: {len(urls)} vs {len(hashes)}"
+          for h in hashes:
+              assert re.fullmatch(r"[0-9a-f]{64}", h), f"invalid sha256 hash: {h}"
+          print("Scoop manifest validated:", m["version"])
+          PYEOF
+
+      - name: Check install.sh POSIX syntax
+        if: runner.os != 'Windows'
+        shell: bash
+        run: sh -n install.sh
+
+      - name: Check install.ps1 PowerShell syntax
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $tokens = $null; $errs = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path '.\install.ps1').Path, [ref]$tokens, [ref]$errs)
+          if ($errs.Count -gt 0) { $errs | ForEach-Object { Write-Error $_.Message }; exit 1 }

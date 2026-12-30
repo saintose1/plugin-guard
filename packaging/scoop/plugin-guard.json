@@ -1,0 +1,48 @@
+{
+    "version": "1.0.0",
+    "description": "Local Zero-Trust security inspector, silent-update diff watcher, capability profiler, and reversible quarantine vault for IDE extensions, AI agent plugins, skills, and workspace hooks",
+    "homepage": "https://github.com/saintose1/plugin-guard",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": [
+                "https://github.com/saintose1/plugin-guard/releases/download/v1.0.0/plugin-guard-windows-amd64.exe#/plugin-guard.exe",
+                "https://github.com/saintose1/plugin-guard/releases/download/v1.0.0/plugin-guard-tray-windows-amd64.exe#/plugin-guard-tray.exe"
+            ],
+            "hash": [
+                "45a5d967d44c971e734bc2c2da5df44fe5d43db2757550e75c38211db3230d75",
+                "063503fbd68c6a5a7fba8f9e554fd2fb250c978c81e342595424832e7b1b789f"
+            ]
+        }
+    },
+    "bin": [
+        "plugin-guard.exe",
+        "plugin-guard-tray.exe"
+    ],
+    "shortcuts": [
+        [
+            "plugin-guard-tray.exe",
+            "PluginGuard System Tray"
+        ]
+    ],
+    "checkver": {
+        "github": "https://github.com/saintose1/plugin-guard"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": [
+                    "https://github.com/saintose1/plugin-guard/releases/download/v$version/plugin-guard-windows-amd64.exe#/plugin-guard.exe",
+                    "https://github.com/saintose1/plugin-guard/releases/download/v$version/plugin-guard-tray-windows-amd64.exe#/plugin-guard-tray.exe"
+                ]
+            }
+        },
+        "hash": {
+            "url": "$baseurl/SHA256SUMS.txt"
+        }
+    },
+    "notes": [
+        "Run 'plugin-guard demo --dashboard' to inspect 5 inert red-team fixtures and live update drift.",
+        "Launch 'plugin-guard-tray.exe' for silent background monitoring and native Windows alerts."
+    ]
+}
